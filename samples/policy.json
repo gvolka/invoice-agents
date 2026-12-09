@@ -1,0 +1,11 @@
+{
+  "limits": {
+    "meal": "75.00",
+    "taxi": "100.00",
+    "hotel": "250.00",
+    "supplies": "150.00"
+  },
+  "not_allowed": [
+    "alcohol"
+  ]
+}

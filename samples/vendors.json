@@ -1,0 +1,20 @@
+{
+  "Alder Paper Co": {
+    "bank_account": "TEST-0001-1111"
+  },
+  "Brightline IT Services Ltd": {
+    "bank_account": "TEST-0002-2222"
+  },
+  "Cobalt Office Furniture": {
+    "bank_account": "TEST-0003-3333"
+  },
+  "Dunmore Catering": {
+    "bank_account": "TEST-0004-4444"
+  },
+  "Evergreen Cleaning Ltd": {
+    "bank_account": "TEST-0005-5555"
+  },
+  "Foxglove Print Studio": {
+    "bank_account": "TEST-0006-6666"
+  }
+}

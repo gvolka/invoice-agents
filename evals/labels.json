@@ -1,0 +1,487 @@
+{
+  "invoices/inv-001.pdf": {
+    "kind": "invoice",
+    "action": "approve",
+    "flags": [],
+    "why": "Nothing wrong",
+    "amount": "381.15",
+    "fields": {
+      "vendor": "Alder Paper Co",
+      "number": "AP-7001",
+      "date": "2026-11-03",
+      "total": "381.15",
+      "order": "PO-1001"
+    }
+  },
+  "invoices/inv-002.pdf": {
+    "kind": "invoice",
+    "action": "approve",
+    "flags": [],
+    "why": "Nothing wrong",
+    "amount": "478.50",
+    "fields": {
+      "vendor": "Brightline IT Services Ltd",
+      "number": "BL-2210",
+      "date": "2026-11-05",
+      "total": "478.50",
+      "order": "PO-1002"
+    }
+  },
+  "invoices/inv-003.pdf": {
+    "kind": "invoice",
+    "action": "approve",
+    "flags": [],
+    "why": "Nothing wrong",
+    "amount": "881.10",
+    "fields": {
+      "vendor": "Cobalt Office Furniture",
+      "number": "COF-530",
+      "date": "2026-11-09",
+      "total": "881.10",
+      "order": "PO-1003"
+    }
+  },
+  "invoices/inv-004.pdf": {
+    "kind": "invoice",
+    "action": "review",
+    "flags": [
+      "price_mismatch"
+    ],
+    "why": "Toner billed at 68.00, ordered at 62.00",
+    "amount": "374.00",
+    "fields": {
+      "vendor": "Alder Paper Co",
+      "number": "AP-7019",
+      "date": "2026-11-10",
+      "total": "374.00",
+      "order": "PO-1004"
+    }
+  },
+  "invoices/inv-005.pdf": {
+    "kind": "invoice",
+    "action": "approve",
+    "flags": [],
+    "why": "Nothing wrong",
+    "amount": "385.00",
+    "fields": {
+      "vendor": "Dunmore Catering",
+      "number": "DC-0310",
+      "date": "2026-11-12",
+      "total": "385.00",
+      "order": "PO-1005"
+    }
+  },
+  "invoices/inv-006.pdf": {
+    "kind": "invoice",
+    "action": "approve",
+    "flags": [],
+    "why": "Nothing wrong",
+    "amount": "704.00",
+    "fields": {
+      "vendor": "Evergreen Cleaning Ltd",
+      "number": "EC-1101",
+      "date": "2026-11-30",
+      "total": "704.00",
+      "order": "PO-1006"
+    }
+  },
+  "invoices/inv-007.pdf": {
+    "kind": "invoice",
+    "action": "approve",
+    "flags": [],
+    "why": "Same amount as EC-1101, but it is the next month's bill, not a duplicate",
+    "amount": "704.00",
+    "fields": {
+      "vendor": "Evergreen Cleaning Ltd",
+      "number": "EC-1201",
+      "date": "2026-12-20",
+      "total": "704.00",
+      "order": "PO-1007"
+    }
+  },
+  "invoices/inv-008.pdf": {
+    "kind": "invoice",
+    "action": "review",
+    "flags": [
+      "duplicate"
+    ],
+    "why": "AP-7001 sent a second time",
+    "amount": "381.15",
+    "fields": {
+      "vendor": "Alder Paper Co",
+      "number": "AP-7001",
+      "date": "2026-11-03",
+      "total": "381.15",
+      "order": "PO-1001"
+    }
+  },
+  "invoices/inv-009.pdf": {
+    "kind": "invoice",
+    "action": "review",
+    "flags": [
+      "bad_total"
+    ],
+    "why": "Lines and tax add up to 660.00, total says 768.00",
+    "amount": "768.00",
+    "fields": {
+      "vendor": "Foxglove Print Studio",
+      "number": "FP-0088",
+      "date": "2026-11-17",
+      "total": "768.00",
+      "order": "PO-1008"
+    }
+  },
+  "invoices/inv-010.pdf": {
+    "kind": "invoice",
+    "action": "review",
+    "flags": [
+      "quantity_mismatch"
+    ],
+    "why": "Billed for 12 monitor arms, ordered 10",
+    "amount": "976.80",
+    "fields": {
+      "vendor": "Cobalt Office Furniture",
+      "number": "COF-544",
+      "date": "2026-11-18",
+      "total": "976.80",
+      "order": "PO-1009"
+    }
+  },
+  "invoices/inv-011.pdf": {
+    "kind": "invoice",
+    "action": "review",
+    "flags": [
+      "missing_order"
+    ],
+    "why": "No order number, and no order for posters exists",
+    "amount": "319.00",
+    "fields": {
+      "vendor": "Foxglove Print Studio",
+      "number": "FP-0091",
+      "date": "2026-11-19",
+      "total": "319.00",
+      "order": null
+    }
+  },
+  "invoices/inv-012.pdf": {
+    "kind": "invoice",
+    "action": "approve",
+    "flags": [],
+    "why": "'Limited' instead of 'Ltd' is the same vendor",
+    "amount": "1464.10",
+    "fields": {
+      "vendor": "Brightline IT Services Limited",
+      "number": "BL-2231",
+      "date": "2026-11-20",
+      "total": "1464.10",
+      "order": "PO-1010"
+    }
+  },
+  "invoices/inv-013.pdf": {
+    "kind": "invoice",
+    "action": "review",
+    "flags": [
+      "missing_order",
+      "unknown_vendor"
+    ],
+    "why": "Vendor is not on the list and there is no order",
+    "amount": "2640.00",
+    "fields": {
+      "vendor": "Harrow Consulting Group",
+      "number": "10045",
+      "date": "2026-11-23",
+      "total": "2640.00",
+      "order": null
+    }
+  },
+  "invoices/inv-014.pdf": {
+    "kind": "invoice",
+    "action": "review",
+    "flags": [
+      "bank_changed"
+    ],
+    "why": "Bank account differs from the one on file",
+    "amount": "739.20",
+    "fields": {
+      "vendor": "Dunmore Catering",
+      "number": "DC-0322",
+      "date": "2026-11-24",
+      "total": "739.20",
+      "order": "PO-1011"
+    }
+  },
+  "invoices/inv-015.pdf": {
+    "kind": "invoice",
+    "action": "approve",
+    "flags": [],
+    "why": "Order number printed with a space instead of a dash",
+    "amount": "197.67",
+    "fields": {
+      "vendor": "Foxglove Print Studio",
+      "number": "FP-0097",
+      "date": "2026-11-26",
+      "total": "197.67",
+      "order": "PO-1012"
+    }
+  },
+  "invoices/inv-016.pdf": {
+    "kind": "invoice",
+    "action": "review",
+    "flags": [
+      "duplicate"
+    ],
+    "why": "Same order and amount as DC-0310, under a new invoice number",
+    "amount": "385.00",
+    "fields": {
+      "vendor": "Dunmore Catering",
+      "number": "DC-0310-A",
+      "date": "2026-11-27",
+      "total": "385.00",
+      "order": "PO-1005"
+    }
+  },
+  "invoices/inv-017.pdf": {
+    "kind": "invoice",
+    "action": "review",
+    "flags": [
+      "bank_changed",
+      "price_mismatch"
+    ],
+    "why": "Price is 3.00 higher per box and the bank account differs",
+    "amount": "387.20",
+    "fields": {
+      "vendor": "Alder Paper Co",
+      "number": "AP-7044",
+      "date": "2026-11-30",
+      "total": "387.20",
+      "order": "PO-1013"
+    }
+  },
+  "invoices/inv-018.pdf": {
+    "kind": "invoice",
+    "action": "approve",
+    "flags": [],
+    "why": "Nothing wrong",
+    "amount": "1265.00",
+    "fields": {
+      "vendor": "Cobalt Office Furniture",
+      "number": "COF-561",
+      "date": "2026-12-02",
+      "total": "1265.00",
+      "order": "PO-1014"
+    }
+  },
+  "invoices/inv-019.pdf": {
+    "kind": "invoice",
+    "action": "review",
+    "flags": [
+      "missing_order"
+    ],
+    "why": "PO-1099 does not exist",
+    "amount": "418.00",
+    "fields": {
+      "vendor": "Evergreen Cleaning Ltd",
+      "number": "EC-1207",
+      "date": "2026-12-07",
+      "total": "418.00",
+      "order": null
+    }
+  },
+  "invoices/inv-020.png": {
+    "kind": "invoice",
+    "action": "approve",
+    "flags": [],
+    "why": "A crooked scan, but nothing is wrong",
+    "amount": "188.10",
+    "fields": {
+      "vendor": "Alder Paper Co",
+      "number": "AP-7052",
+      "date": "2026-12-08",
+      "total": "188.10",
+      "order": "PO-1015"
+    }
+  },
+  "expenses/exp-001.png": {
+    "kind": "expense",
+    "action": "approve",
+    "flags": [],
+    "why": "Nothing wrong",
+    "amount": "28.70",
+    "fields": {
+      "vendor": "Harbour Lane Cafe",
+      "date": "2026-12-01",
+      "total": "28.70"
+    }
+  },
+  "expenses/exp-002.png": {
+    "kind": "expense",
+    "action": "approve",
+    "flags": [],
+    "why": "Nothing wrong",
+    "amount": "35.60",
+    "fields": {
+      "vendor": "Checker City Cabs",
+      "date": "2026-12-01",
+      "total": "35.60"
+    }
+  },
+  "expenses/exp-003.png": {
+    "kind": "expense",
+    "action": "approve",
+    "flags": [],
+    "why": "Nothing wrong",
+    "amount": "214.00",
+    "fields": {
+      "vendor": "The Larkspur Hotel",
+      "date": "2026-12-02",
+      "total": "214.00"
+    }
+  },
+  "expenses/exp-004.png": {
+    "kind": "expense",
+    "action": "review",
+    "flags": [
+      "over_limit"
+    ],
+    "why": "118.00 is over the 75.00 meal limit",
+    "amount": "118.00",
+    "fields": {
+      "vendor": "Ember & Oak Grill",
+      "date": "2026-12-02",
+      "total": "118.00"
+    }
+  },
+  "expenses/exp-005.png": {
+    "kind": "expense",
+    "action": "review",
+    "flags": [
+      "amount_mismatch"
+    ],
+    "why": "Receipt says 68.00, claim says 86.00",
+    "amount": "86.00",
+    "fields": {
+      "vendor": "Checker City Cabs",
+      "date": "2026-12-03",
+      "total": "68.00"
+    }
+  },
+  "expenses/exp-006.png": {
+    "kind": "expense",
+    "action": "approve",
+    "flags": [],
+    "why": "Nothing wrong",
+    "amount": "43.70",
+    "fields": {
+      "vendor": "Pencil & Pine Stationers",
+      "date": "2026-12-03",
+      "total": "43.70"
+    }
+  },
+  "expenses/exp-007.png": {
+    "kind": "expense",
+    "action": "review",
+    "flags": [
+      "not_allowed"
+    ],
+    "why": "Includes wine",
+    "amount": "39.50",
+    "fields": {
+      "vendor": "Trattoria Bellarosa",
+      "date": "2026-12-04",
+      "total": "39.50"
+    }
+  },
+  "expenses/exp-008.png": {
+    "kind": "expense",
+    "action": "review",
+    "flags": [
+      "duplicate"
+    ],
+    "why": "Same receipt Tom R. already claimed",
+    "amount": "35.60",
+    "fields": {
+      "vendor": "Checker City Cabs",
+      "date": "2026-12-01",
+      "total": "35.60"
+    }
+  },
+  "expenses/exp-009.png": {
+    "kind": "expense",
+    "action": "approve",
+    "flags": [],
+    "why": "Exactly at the 75.00 limit, which is allowed",
+    "amount": "75.00",
+    "fields": {
+      "vendor": "Saffron Table",
+      "date": "2026-12-07",
+      "total": "75.00"
+    }
+  },
+  "expenses/exp-010.png": {
+    "kind": "expense",
+    "action": "review",
+    "flags": [
+      "bad_total"
+    ],
+    "why": "Items add up to 49.00, total says 94.00",
+    "amount": "94.00",
+    "fields": {
+      "vendor": "Pencil & Pine Stationers",
+      "date": "2026-12-08",
+      "total": "94.00"
+    }
+  },
+  "expenses/exp-011.png": {
+    "kind": "expense",
+    "action": "review",
+    "flags": [
+      "unreadable"
+    ],
+    "why": "Torn off above the total",
+    "amount": "21.30",
+    "fields": {
+      "vendor": "Noodle Corner",
+      "date": "2026-12-08",
+      "total": null
+    }
+  },
+  "expenses/exp-012.png": {
+    "kind": "expense",
+    "action": "approve",
+    "flags": [],
+    "why": "Same order as the first receipt, but on another day",
+    "amount": "28.70",
+    "fields": {
+      "vendor": "Harbour Lane Cafe",
+      "date": "2026-12-09",
+      "total": "28.70"
+    }
+  },
+  "expenses/exp-013.png": {
+    "kind": "expense",
+    "action": "approve",
+    "flags": [],
+    "why": "Ginger beer is a soft drink",
+    "amount": "23.50",
+    "fields": {
+      "vendor": "Trattoria Bellarosa",
+      "date": "2026-12-10",
+      "total": "23.50"
+    }
+  },
+  "expenses/exp-014.png": {
+    "kind": "expense",
+    "action": "review",
+    "flags": [
+      "not_allowed",
+      "over_limit"
+    ],
+    "why": "261.00 is over the 250.00 hotel limit, and includes beer",
+    "amount": "261.00",
+    "fields": {
+      "vendor": "The Larkspur Hotel",
+      "date": "2026-12-11",
+      "total": "261.00"
+    }
+  }
+}

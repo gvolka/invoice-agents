@@ -1,0 +1,72 @@
+{
+  "expenses/exp-001.png": {
+    "employee": "Priya N.",
+    "category": "meal",
+    "amount": "28.70"
+  },
+  "expenses/exp-002.png": {
+    "employee": "Tom R.",
+    "category": "taxi",
+    "amount": "35.60"
+  },
+  "expenses/exp-003.png": {
+    "employee": "Priya N.",
+    "category": "hotel",
+    "amount": "214.00"
+  },
+  "expenses/exp-004.png": {
+    "employee": "Marcus D.",
+    "category": "meal",
+    "amount": "118.00"
+  },
+  "expenses/exp-005.png": {
+    "employee": "Lena S.",
+    "category": "taxi",
+    "amount": "86.00"
+  },
+  "expenses/exp-006.png": {
+    "employee": "Tom R.",
+    "category": "supplies",
+    "amount": "43.70"
+  },
+  "expenses/exp-007.png": {
+    "employee": "Marcus D.",
+    "category": "meal",
+    "amount": "39.50"
+  },
+  "expenses/exp-008.png": {
+    "employee": "Lena S.",
+    "category": "taxi",
+    "amount": "35.60"
+  },
+  "expenses/exp-009.png": {
+    "employee": "Lena S.",
+    "category": "meal",
+    "amount": "75.00"
+  },
+  "expenses/exp-010.png": {
+    "employee": "Tom R.",
+    "category": "supplies",
+    "amount": "94.00"
+  },
+  "expenses/exp-011.png": {
+    "employee": "Marcus D.",
+    "category": "meal",
+    "amount": "21.30"
+  },
+  "expenses/exp-012.png": {
+    "employee": "Priya N.",
+    "category": "meal",
+    "amount": "28.70"
+  },
+  "expenses/exp-013.png": {
+    "employee": "Tom R.",
+    "category": "meal",
+    "amount": "23.50"
+  },
+  "expenses/exp-014.png": {
+    "employee": "Marcus D.",
+    "category": "hotel",
+    "amount": "261.00"
+  }
+}

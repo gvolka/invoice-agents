@@ -1,0 +1,197 @@
+{
+  "PO-1001": {
+    "vendor": "Alder Paper Co",
+    "date": "2026-10-28",
+    "items": [
+      {
+        "description": "A4 paper, box",
+        "quantity": 12,
+        "unit_price": "24.50"
+      },
+      {
+        "description": "Envelopes, pack",
+        "quantity": 6,
+        "unit_price": "8.75"
+      }
+    ]
+  },
+  "PO-1002": {
+    "vendor": "Brightline IT Services Ltd",
+    "date": "2026-10-30",
+    "items": [
+      {
+        "description": "Laptop repair",
+        "quantity": 3,
+        "unit_price": "145.00"
+      }
+    ]
+  },
+  "PO-1003": {
+    "vendor": "Cobalt Office Furniture",
+    "date": "2026-11-02",
+    "items": [
+      {
+        "description": "Desk chair",
+        "quantity": 4,
+        "unit_price": "189.00"
+      },
+      {
+        "description": "Delivery",
+        "quantity": 1,
+        "unit_price": "45.00"
+      }
+    ]
+  },
+  "PO-1004": {
+    "vendor": "Alder Paper Co",
+    "date": "2026-11-04",
+    "items": [
+      {
+        "description": "Printer toner",
+        "quantity": 5,
+        "unit_price": "62.00"
+      }
+    ]
+  },
+  "PO-1005": {
+    "vendor": "Dunmore Catering",
+    "date": "2026-11-05",
+    "items": [
+      {
+        "description": "Lunch platter",
+        "quantity": 8,
+        "unit_price": "32.50"
+      },
+      {
+        "description": "Drinks, per person",
+        "quantity": 40,
+        "unit_price": "2.25"
+      }
+    ]
+  },
+  "PO-1006": {
+    "vendor": "Evergreen Cleaning Ltd",
+    "date": "2026-11-01",
+    "items": [
+      {
+        "description": "Office cleaning, November",
+        "quantity": 1,
+        "unit_price": "640.00"
+      }
+    ]
+  },
+  "PO-1007": {
+    "vendor": "Evergreen Cleaning Ltd",
+    "date": "2026-12-01",
+    "items": [
+      {
+        "description": "Office cleaning, December",
+        "quantity": 1,
+        "unit_price": "640.00"
+      }
+    ]
+  },
+  "PO-1008": {
+    "vendor": "Foxglove Print Studio",
+    "date": "2026-11-09",
+    "items": [
+      {
+        "description": "Brochures, per 100",
+        "quantity": 10,
+        "unit_price": "38.00"
+      },
+      {
+        "description": "Design work, hour",
+        "quantity": 4,
+        "unit_price": "55.00"
+      }
+    ]
+  },
+  "PO-1009": {
+    "vendor": "Cobalt Office Furniture",
+    "date": "2026-11-11",
+    "items": [
+      {
+        "description": "Monitor arm",
+        "quantity": 10,
+        "unit_price": "74.00"
+      }
+    ]
+  },
+  "PO-1010": {
+    "vendor": "Brightline IT Services Ltd",
+    "date": "2026-11-12",
+    "items": [
+      {
+        "description": "Network setup",
+        "quantity": 1,
+        "unit_price": "1250.00"
+      },
+      {
+        "description": "Cable, metre",
+        "quantity": 60,
+        "unit_price": "1.35"
+      }
+    ]
+  },
+  "PO-1011": {
+    "vendor": "Dunmore Catering",
+    "date": "2026-11-16",
+    "items": [
+      {
+        "description": "Client dinner, per person",
+        "quantity": 14,
+        "unit_price": "48.00"
+      }
+    ]
+  },
+  "PO-1012": {
+    "vendor": "Foxglove Print Studio",
+    "date": "2026-11-18",
+    "items": [
+      {
+        "description": "Business cards, per 250",
+        "quantity": 6,
+        "unit_price": "29.95"
+      }
+    ]
+  },
+  "PO-1013": {
+    "vendor": "Alder Paper Co",
+    "date": "2026-11-20",
+    "items": [
+      {
+        "description": "A3 paper, box",
+        "quantity": 8,
+        "unit_price": "41.00"
+      }
+    ]
+  },
+  "PO-1014": {
+    "vendor": "Cobalt Office Furniture",
+    "date": "2026-11-23",
+    "items": [
+      {
+        "description": "Standing desk",
+        "quantity": 2,
+        "unit_price": "515.00"
+      },
+      {
+        "description": "Assembly",
+        "quantity": 2,
+        "unit_price": "60.00"
+      }
+    ]
+  },
+  "PO-1015": {
+    "vendor": "Alder Paper Co",
+    "date": "2026-11-25",
+    "items": [
+      {
+        "description": "Notebooks, pack",
+        "quantity": 15,
+        "unit_price": "11.40"
+      }
+    ]
+  }
+}
