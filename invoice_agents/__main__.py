@@ -2,6 +2,9 @@
 
 import argparse
 
+from .evals import CHECKERS, run_eval
+from .samples import SAMPLES, make_samples
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
@@ -10,12 +13,14 @@ def main(argv=None):
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("samples", help="make the fake invoices, receipts and orders")
-    parser.parse_args(argv)
+    evaluate = commands.add_parser("eval", help="score a checker against the answer key")
+    evaluate.add_argument("checker", choices=CHECKERS, help="which checker to score")
+    args = parser.parse_args(argv)
 
-    from .samples import SAMPLES, make_samples
-
-    labels = make_samples()
-    print(f"Made {len(labels)} documents in {SAMPLES}")
+    if args.command == "samples":
+        print(f"Made {len(make_samples())} documents in {SAMPLES}")
+    else:
+        print(run_eval(args.checker))
 
 
 if __name__ == "__main__":
