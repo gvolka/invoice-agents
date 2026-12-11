@@ -3,4 +3,5 @@ pillow>=13
 pydantic>=2.14
 pytest>=8
 python-dotenv>=1.2
+rapidfuzz>=4
 reportlab>=5
