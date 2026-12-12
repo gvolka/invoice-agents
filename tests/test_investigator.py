@@ -1,8 +1,10 @@
 import json
 
+import pytest
 from conftest import reply
 
 from invoice_agents import investigator
+from invoice_agents.claude import ClaudeError
 from invoice_agents.demo import sample_document
 from invoice_agents.records import load_records
 
@@ -35,3 +37,10 @@ def test_earlier_documents():
     find = investigator.make_tools(R, [past])[3]
     assert "AP-7001" in find.call({"vendor": "Alder Paper"})
     assert "Nothing earlier" in find.call({"vendor": "Dunmore Catering"})
+
+
+def test_never_ending_or_refused_investigation(fake_claude):
+    with pytest.raises(ClaudeError, match="without an answer"):
+        investigator.investigate(fake_claude(*[(200, ASK)] * investigator.MAX_STEPS), ITEM, R, [])
+    with pytest.raises(ClaudeError, match="refusal"):
+        investigator.investigate(fake_claude((200, reply([], "refusal"))), ITEM, R, [])

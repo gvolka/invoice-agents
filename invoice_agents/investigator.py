@@ -9,7 +9,7 @@ import anthropic
 from anthropic import beta_tool
 
 from . import settings
-from .claude import FALLBACK, explain, usage_of
+from .claude import FALLBACK, ClaudeError, explain, usage_of
 from .match import company_name, compact
 
 PROMPT = """You help a person in accounts payable decide about a flagged invoice or expense receipt.
@@ -102,4 +102,6 @@ def investigate(client, item, records, history):
         raise explain(error) from error
     last = messages[-1]
     note = "\n".join(block.text for block in last.content if block.type == "text").strip()
+    if last.stop_reason != "end_turn" or not note:
+        raise ClaudeError(f"The investigator stopped without an answer ({last.stop_reason}).")
     return note, usage_of(*messages)
