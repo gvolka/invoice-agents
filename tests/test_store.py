@@ -21,6 +21,14 @@ def test_document_survives_a_round_trip(store):
     assert store.get("a")["document"] == sample_document("invoices/inv-001.pdf")
 
 
+def test_history_is_earlier_and_not_rejected(store):
+    for doc_id in "abc":
+        add(store, doc_id)
+    store.move("a", "reading", "rejected", "Ana")
+    assert [d["id"] for d in store.history("invoice", "c")] == ["b"]
+    assert store.history("expense", "c") == []
+
+
 def test_only_one_decision_wins(store):
     add(store, "a")
     assert store.move("a", "reading", "approved", "Ana")

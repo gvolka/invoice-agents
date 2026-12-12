@@ -72,3 +72,10 @@ class Store:
     def list(self, status=None):
         rows = self.db.execute("SELECT * FROM documents WHERE ? IS NULL OR status = ? ORDER BY rowid", (status, status))
         return [self._row(r) for r in rows]
+
+    def history(self, kind, before):
+        """Earlier documents of the same kind. Rejected ones don't count, so a corrected invoice can be sent again."""
+        rows = self.db.execute(
+            "SELECT * FROM documents WHERE kind = ? AND status != 'rejected' AND document IS NOT NULL"
+            " AND rowid < (SELECT rowid FROM documents WHERE id = ?) ORDER BY rowid", (kind, before))
+        return [self._row(r) for r in rows]
