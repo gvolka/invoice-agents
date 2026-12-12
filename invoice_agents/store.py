@@ -1,0 +1,57 @@
+"""The database: documents and their status."""
+
+import json
+import sqlite3
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .models import Document
+
+# reading -> approved, or reading -> waiting -> approved / rejected.
+# failed means Claude couldn't be reached. It can be tried again.
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS documents (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL, kind TEXT NOT NULL,
+    claim TEXT, status TEXT NOT NULL, document TEXT, order_id TEXT,
+    flags TEXT NOT NULL DEFAULT '[]', investigation TEXT, added TEXT NOT NULL
+);
+"""
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+class Store:
+    def __init__(self, path):
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(path, timeout=10, check_same_thread=False)
+        self.db.row_factory = sqlite3.Row
+        self.db.executescript(SCHEMA)
+
+    def close(self):
+        self.db.close()
+
+    def add(self, doc_id, name, path, kind, claim, who):
+        with self.db:
+            self.db.execute(
+                "INSERT INTO documents (id, name, path, kind, claim, status, added) VALUES (?, ?, ?, ?, ?, 'reading', ?)",
+                (doc_id, name, str(path), kind, json.dumps(claim) if claim else None, now()))
+
+    @staticmethod
+    def _row(row):
+        item = dict(row)
+        item["claim"] = json.loads(item["claim"]) if item["claim"] else None
+        item["flags"] = json.loads(item["flags"])
+        item["document"] = Document.model_validate_json(item["document"]) if item["document"] else None
+        return item
+
+    def get(self, doc_id):
+        row = self.db.execute("SELECT * FROM documents WHERE id = ?", (doc_id,)).fetchone()
+        if not row:
+            raise KeyError(doc_id)
+        return self._row(row)
+
+    def list(self, status=None):
+        rows = self.db.execute("SELECT * FROM documents WHERE ? IS NULL OR status = ? ORDER BY rowid", (status, status))
+        return [self._row(r) for r in rows]
