@@ -19,3 +19,10 @@ def add(store, doc_id):
 def test_document_survives_a_round_trip(store):
     add(store, "a")
     assert store.get("a")["document"] == sample_document("invoices/inv-001.pdf")
+
+
+def test_only_one_decision_wins(store):
+    add(store, "a")
+    assert store.move("a", "reading", "approved", "Ana")
+    assert not store.move("a", "reading", "rejected", "Ben")
+    assert store.get("a")["status"] == "approved"

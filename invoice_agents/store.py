@@ -48,6 +48,13 @@ class Store:
             self.db.execute("UPDATE documents SET order_id = ?, flags = ? WHERE id = ?",
                             (order_id, json.dumps(flags), doc_id))
 
+    def move(self, doc_id, old, new, who, note=""):
+        """Change the status, but only from the one expected. Returns False if someone got there first."""
+        with self.db:
+            changed = self.db.execute("UPDATE documents SET status = ? WHERE id = ? AND status = ?",
+                                      (new, doc_id, old)).rowcount
+        return bool(changed)
+
     @staticmethod
     def _row(row):
         item = dict(row)
