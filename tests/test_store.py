@@ -1,3 +1,5 @@
+import sqlite3
+
 import pytest
 
 from invoice_agents.demo import sample_document
@@ -35,3 +37,10 @@ def test_only_one_decision_wins(store):
     assert not store.move("a", "reading", "rejected", "Ben")
     assert store.get("a")["status"] == "approved"
     assert [e["who"] for e in store.audit("a")] == ["Ana", "reader", "Ana"]
+
+
+@pytest.mark.parametrize("sql", ["DELETE FROM audit", "UPDATE audit SET who = 'nobody'"])
+def test_audit_log_cannot_be_changed(store, sql):
+    add(store, "a")
+    with pytest.raises(sqlite3.IntegrityError, match="cannot be changed"):
+        store.db.execute(sql)

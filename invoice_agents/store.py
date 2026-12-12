@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS audit (
     id INTEGER PRIMARY KEY, document_id TEXT NOT NULL REFERENCES documents(id),
     time TEXT NOT NULL, who TEXT NOT NULL, step TEXT NOT NULL, detail TEXT NOT NULL
 );
+CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit
+BEGIN SELECT RAISE(ABORT, 'the audit log cannot be changed'); END;
+CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit
+BEGIN SELECT RAISE(ABORT, 'the audit log cannot be changed'); END;
 """
 
 
