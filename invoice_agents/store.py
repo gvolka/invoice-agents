@@ -67,6 +67,11 @@ class Store:
                             (order_id, json.dumps(flags), doc_id))
             self._log(doc_id, "rules", "checked", {"order": order_id, "flags": flags})
 
+    def save_investigation(self, doc_id, text, detail):
+        with self.db:
+            self.db.execute("UPDATE documents SET investigation = ? WHERE id = ?", (text, doc_id))
+            self._log(doc_id, "investigator", "investigated", detail)
+
     def move(self, doc_id, old, new, who, note=""):
         """Change the status, but only from the one expected. Returns False if someone got there first."""
         with self.db:
