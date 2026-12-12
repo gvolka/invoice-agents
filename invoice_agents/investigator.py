@@ -33,4 +33,16 @@ def make_tools(records, history):
         found = {n: o for n, o in records.orders.items() if company_name(o["vendor"]) == company_name(vendor)}
         return json.dumps(found) if found else "No orders with this vendor."
 
-    return [look_up_order, find_orders_by_vendor]
+    @beta_tool
+    def look_up_vendor(vendor: str) -> str:
+        """Get a vendor's details on file, including the bank account we normally pay.
+
+        Args:
+            vendor: Company name.
+        """
+        for name, details in records.vendors.items():
+            if company_name(name) == company_name(vendor):
+                return json.dumps({"name": name, **details})
+        return "Not on the vendor list. Vendors on file: " + ", ".join(records.vendors)
+
+    return [look_up_order, find_orders_by_vendor, look_up_vendor]
