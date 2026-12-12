@@ -38,6 +38,16 @@ class Store:
                 "INSERT INTO documents (id, name, path, kind, claim, status, added) VALUES (?, ?, ?, ?, ?, 'reading', ?)",
                 (doc_id, name, str(path), kind, json.dumps(claim) if claim else None, now()))
 
+    def save_reading(self, doc_id, document, detail):
+        with self.db:
+            self.db.execute("UPDATE documents SET document = ? WHERE id = ?",
+                            (document.model_dump_json() if document else None, doc_id))
+
+    def save_check(self, doc_id, order_id, flags):
+        with self.db:
+            self.db.execute("UPDATE documents SET order_id = ?, flags = ? WHERE id = ?",
+                            (order_id, json.dumps(flags), doc_id))
+
     @staticmethod
     def _row(row):
         item = dict(row)
