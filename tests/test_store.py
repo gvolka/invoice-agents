@@ -34,3 +34,4 @@ def test_only_one_decision_wins(store):
     assert store.move("a", "reading", "approved", "Ana")
     assert not store.move("a", "reading", "rejected", "Ben")
     assert store.get("a")["status"] == "approved"
+    assert [e["who"] for e in store.audit("a")] == ["Ana", "reader", "Ana"]

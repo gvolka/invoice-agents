@@ -1,4 +1,4 @@
-"""The database: documents and their status."""
+"""The database: documents, their status, and a log of everything that happened."""
 
 import json
 import sqlite3
@@ -14,6 +14,10 @@ CREATE TABLE IF NOT EXISTS documents (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT NOT NULL, kind TEXT NOT NULL,
     claim TEXT, status TEXT NOT NULL, document TEXT, order_id TEXT,
     flags TEXT NOT NULL DEFAULT '[]', investigation TEXT, added TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS audit (
+    id INTEGER PRIMARY KEY, document_id TEXT NOT NULL REFERENCES documents(id),
+    time TEXT NOT NULL, who TEXT NOT NULL, step TEXT NOT NULL, detail TEXT NOT NULL
 );
 """
 
@@ -32,27 +36,40 @@ class Store:
     def close(self):
         self.db.close()
 
+    def _log(self, doc_id, who, step, detail):
+        self.db.execute("INSERT INTO audit (document_id, time, who, step, detail) VALUES (?, ?, ?, ?, ?)",
+                        (doc_id, now(), who, step, json.dumps(detail)))
+
+    def log(self, doc_id, who, step, detail):
+        with self.db:
+            self._log(doc_id, who, step, detail)
+
     def add(self, doc_id, name, path, kind, claim, who):
         with self.db:
             self.db.execute(
                 "INSERT INTO documents (id, name, path, kind, claim, status, added) VALUES (?, ?, ?, ?, ?, 'reading', ?)",
                 (doc_id, name, str(path), kind, json.dumps(claim) if claim else None, now()))
+            self._log(doc_id, who, "added", {"name": name, "kind": kind, "claim": claim})
 
     def save_reading(self, doc_id, document, detail):
         with self.db:
             self.db.execute("UPDATE documents SET document = ? WHERE id = ?",
                             (document.model_dump_json() if document else None, doc_id))
+            self._log(doc_id, "reader", "read", detail)
 
     def save_check(self, doc_id, order_id, flags):
         with self.db:
             self.db.execute("UPDATE documents SET order_id = ?, flags = ? WHERE id = ?",
                             (order_id, json.dumps(flags), doc_id))
+            self._log(doc_id, "rules", "checked", {"order": order_id, "flags": flags})
 
     def move(self, doc_id, old, new, who, note=""):
         """Change the status, but only from the one expected. Returns False if someone got there first."""
         with self.db:
             changed = self.db.execute("UPDATE documents SET status = ? WHERE id = ? AND status = ?",
                                       (new, doc_id, old)).rowcount
+            if changed:
+                self._log(doc_id, who, new, {"note": note} if note else {})
         return bool(changed)
 
     @staticmethod
@@ -79,3 +96,7 @@ class Store:
             "SELECT * FROM documents WHERE kind = ? AND status != 'rejected' AND document IS NOT NULL"
             " AND rowid < (SELECT rowid FROM documents WHERE id = ?) ORDER BY rowid", (kind, before))
         return [self._row(r) for r in rows]
+
+    def audit(self, doc_id):
+        rows = self.db.execute("SELECT time, who, step, detail FROM audit WHERE document_id = ? ORDER BY id", (doc_id,))
+        return [dict(r) | {"detail": json.loads(r["detail"])} for r in rows]
