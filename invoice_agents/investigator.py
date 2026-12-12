@@ -45,4 +45,19 @@ def make_tools(records, history):
                 return json.dumps({"name": name, **details})
         return "Not on the vendor list. Vendors on file: " + ", ".join(records.vendors)
 
-    return [look_up_order, find_orders_by_vendor, look_up_vendor]
+    @beta_tool
+    def find_earlier_documents(vendor: str) -> str:
+        """List earlier invoices or receipts from a vendor or shop, with their numbers, dates, totals and status.
+
+        Args:
+            vendor: Company or shop name.
+        """
+        found = [
+            {"file": d["name"], "number": d["document"].number, "date": d["document"].date, "time": d["document"].time,
+             "total": d["document"].total, "order": d["order_id"], "status": d["status"],
+             "claimed_by": (d["claim"] or {}).get("employee")}
+            for d in history if company_name(d["document"].vendor) == company_name(vendor)
+        ]
+        return json.dumps(found) if found else "Nothing earlier from this vendor."
+
+    return [look_up_order, find_orders_by_vendor, look_up_vendor, find_earlier_documents]
