@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from invoice_agents.evals import CHECKERS, Result, run_eval, same, score
+from invoice_agents.evals import CHECKERS, Result, cost_line, run_eval, same, score
 from invoice_agents.samples import LABELS, SAMPLES
 
 KEY = json.loads(LABELS.read_text(encoding="utf-8"))
@@ -69,3 +69,9 @@ def test_field_comparison():
 
 def test_eval_command_runs():
     assert "Odd documents caught   0 of 17" in run_eval("approve-all")
+
+
+def test_cost():
+    row = {"input_tokens": 1_000_000, "output_tokens": 100_000}
+    assert "$6.00, $0.6000 per" in cost_line({"claude-opus-5-6": row}, 10)
+    assert "unknown" in cost_line({"other": row}, 10)

@@ -11,6 +11,9 @@ from decimal import Decimal, InvalidOperation
 
 from .samples import LABELS, SAMPLES
 
+# Dollars per million tokens (input, output). Check them against Anthropic's price list.
+PRICES = {"claude-opus-5-6": ("4", "20"), "claude-sonnet-5-6": ("2", "10")}
+
 
 @dataclass
 class Result:
@@ -25,6 +28,18 @@ def approve_all(samples, names):
 
 def review_all(samples, names):
     return {name: Result("review") for name in names}
+
+
+def cost_line(usage, documents):
+    if not usage:
+        return "Cost                   no tokens used"
+    cost = Decimal(0)
+    for model, row in usage.items():
+        if model not in PRICES:
+            return f"Cost                   unknown, no price for {model}"
+        price_in, price_out = map(Decimal, PRICES[model])
+        cost += (row["input_tokens"] * price_in + row["output_tokens"] * price_out) / 1_000_000
+    return f"Cost                   about ${cost:.2f}, ${cost / documents:.4f} per document"
 
 
 # The first two are the scores to beat. Real checkers get added here.
