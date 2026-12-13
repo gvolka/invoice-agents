@@ -5,7 +5,7 @@ import pytest
 from invoice_agents.claude import ClaudeError, ReadError
 from invoice_agents.demo import demo_reader, load_samples
 from invoice_agents.samples import LABELS, SAMPLES
-from invoice_agents.workflow import DecisionError, Workflow, open_with_claude
+from invoice_agents.workflow import DecisionError, Workflow, open_with_claude, tokens_used
 
 GOOD, ODD = SAMPLES / "invoices" / "inv-001.pdf", SAMPLES / "invoices" / "inv-004.pdf"
 CLAIM = {"employee": "Marcus D.", "category": "meal", "amount": "118.00"}
@@ -101,6 +101,7 @@ def test_all_samples_end_up_where_the_answer_key_says(open_flow):
     for name, item in load_samples(flow).items():
         assert item["status"] == {"approve": "approved", "review": "waiting"}[key[name]["action"]], name
         assert sorted({f["code"] for f in item["flags"]}) == key[name]["flags"], name
+    assert tokens_used(flow.store) == {"claude-opus-5-6": {"input_tokens": 85, "output_tokens": 34}}
 
 
 def test_real_workflow_needs_a_key(tmp_path):

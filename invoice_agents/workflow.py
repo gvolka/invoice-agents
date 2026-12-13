@@ -169,3 +169,16 @@ def open_with_claude(folder, investigate=True):
         reader=lambda path, kind: read_document(client, path, kind),
         investigate=(lambda *case: investigator_agent.investigate(client, *case)) if investigate else None,
     )
+
+
+def tokens_used(store):
+    """Tokens used so far, by model."""
+    totals = {}
+    for item in store.list():
+        for entry in store.audit(item["id"]):
+            usage = entry["detail"].get("usage")
+            if usage and usage.get("model"):
+                row = totals.setdefault(usage["model"], {"input_tokens": 0, "output_tokens": 0})
+                for key in row:
+                    row[key] += usage[key]
+    return totals
