@@ -1,13 +1,15 @@
 """The review page. Start it with: streamlit run app.py"""
 
 import os
+import tempfile
 from pathlib import Path
 
 import pypdfium2
 import streamlit as st
 
-from invoice_agents.claude import ClaudeError
+from invoice_agents.claude import MEDIA_TYPES, ClaudeError
 from invoice_agents.demo import demo_reader, load_samples
+from invoice_agents.records import load_records
 from invoice_agents.settings import ROOT
 from invoice_agents.workflow import DecisionError, Workflow, open_with_claude
 
@@ -101,6 +103,36 @@ def review_tab(flow):
         show_log(flow, item)
 
 
+def add_tab(flow, problem):
+    if DEMO:
+        st.info("The demo doesn't use Claude, so it can't read new documents.")
+        return
+    if problem:
+        st.warning(problem)
+        return
+    kind = st.radio("Type", ["invoice", "expense"], format_func=str.capitalize, horizontal=True)
+    with st.form("add", clear_on_submit=True):
+        file = st.file_uploader("File", type=[s.strip(".") for s in MEDIA_TYPES])
+        claim = None
+        who = st.text_input("Your name", key="uploader")
+        if kind == "expense":
+            category = st.selectbox("Category", load_records().policy["limits"])
+            amount = st.number_input("Amount claimed", min_value=0.01, step=0.01, format="%.2f")
+            claim = {"employee": who.strip(), "category": category, "amount": f"{amount:.2f}"}
+        sent = st.form_submit_button("Check it")
+    if not sent:
+        return
+    if not file or not who.strip():
+        st.error("Choose a file and enter your name.")
+        return
+    with tempfile.TemporaryDirectory() as folder, st.spinner("Reading"):
+        path = Path(folder) / f"upload{Path(file.name).suffix}"
+        path.write_bytes(file.getvalue())
+        item = flow.submit(path, kind, claim, who.strip(), file.name)
+    st.session_state.message = f"{item['name']}: {STATUS[item['status']].lower()}."
+    st.rerun()
+
+
 def all_tab(flow):
     items = flow.store.list()
     if not items:
@@ -130,8 +162,10 @@ with flow:
                 load_samples(flow)
     if "message" in st.session_state:
         st.success(st.session_state.pop("message"))
-    review, everything = st.tabs(["Review", "All documents"])
+    review, add, everything = st.tabs(["Review", "Add a document", "All documents"])
     with review:
         review_tab(flow)
+    with add:
+        add_tab(flow, problem)
     with everything:
         all_tab(flow)

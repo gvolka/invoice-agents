@@ -32,3 +32,9 @@ def test_demo_review(page):
     assert not app.exception
     assert app.success[0].value == "invoices/inv-004.pdf rejected."
     assert app.selectbox[0].label == "16 waiting"
+
+
+def test_opens_without_a_key(page):
+    app = page(demo=False)
+    assert "Nothing is waiting" in app.info[0].value
+    assert "No API key" in app.warning[0].value
