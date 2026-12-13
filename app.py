@@ -13,6 +13,7 @@ from invoice_agents.workflow import DecisionError, Workflow, open_with_claude
 
 DEMO = os.environ.get("INVOICE_AGENTS_DEMO") == "1"
 FOLDER = Path(os.environ.get("INVOICE_AGENTS_DATA") or ROOT / "data" / ("demo" if DEMO else "live"))
+STATUS = {"waiting": "Waiting", "approved": "Approved", "rejected": "Rejected", "failed": "Failed", "reading": "Reading"}
 
 
 def open_workflow():
@@ -100,6 +101,24 @@ def review_tab(flow):
         show_log(flow, item)
 
 
+def all_tab(flow):
+    items = flow.store.list()
+    if not items:
+        st.info("No documents yet.")
+        return
+    st.dataframe([{
+        "Document": i["name"], "Status": STATUS[i["status"]], "Vendor": i["document"].vendor if i["document"] else None,
+        "Total": i["document"].total if i["document"] else None, "Order": i["order_id"],
+        "Flags": ", ".join(f["code"].replace("_", " ") for f in i["flags"]),
+    } for i in items], hide_index=True)
+    by_id = {i["id"]: i for i in items}
+    chosen = st.selectbox("Show log for", by_id, format_func=lambda i: title(by_id[i]))
+    show_log(flow, by_id[chosen])
+    if by_id[chosen]["status"] == "failed" and st.button("Try again"):
+        flow.retry(chosen, "page")
+        st.rerun()
+
+
 st.set_page_config(page_title="Invoice review", layout="wide")
 st.title("Invoice review")
 flow, problem = open_workflow()
@@ -111,4 +130,8 @@ with flow:
                 load_samples(flow)
     if "message" in st.session_state:
         st.success(st.session_state.pop("message"))
-    review_tab(flow)
+    review, everything = st.tabs(["Review", "All documents"])
+    with review:
+        review_tab(flow)
+    with everything:
+        all_tab(flow)
