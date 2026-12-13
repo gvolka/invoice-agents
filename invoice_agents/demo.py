@@ -4,6 +4,7 @@ Used by the tests and the demo page. It says nothing about how well Claude
 reads real documents.
 """
 
+import json
 from decimal import Decimal
 from pathlib import Path
 
@@ -50,3 +51,15 @@ def demo_reader(samples=SAMPLES):
         return sample_document(name), {"model": None, "input_tokens": 0, "output_tokens": 0}
 
     return read
+
+
+def load_samples(workflow, samples=SAMPLES):
+    """Put every fake document through the workflow. Returns {name: result}."""
+    claims = json.loads((Path(samples) / "claims.json").read_text(encoding="utf-8"))
+    results = {}
+    for path in sorted(Path(samples).glob("invoices/*")) + sorted(Path(samples).glob("expenses/*")):
+        name = f"{path.parent.name}/{path.name}"
+        claim = claims.get(name)
+        who = claim["employee"] if claim else "mailbox"
+        results[name] = workflow.submit(path, "expense" if claim else "invoice", claim, who, name)
+    return results

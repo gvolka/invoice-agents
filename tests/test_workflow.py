@@ -1,8 +1,10 @@
+import json
+
 import pytest
 
 from invoice_agents.claude import ClaudeError, ReadError
-from invoice_agents.demo import demo_reader
-from invoice_agents.samples import SAMPLES
+from invoice_agents.demo import demo_reader, load_samples
+from invoice_agents.samples import LABELS, SAMPLES
 from invoice_agents.workflow import DecisionError, Workflow
 
 GOOD, ODD = SAMPLES / "invoices" / "inv-001.pdf", SAMPLES / "invoices" / "inv-004.pdf"
@@ -91,3 +93,11 @@ def test_failed_reading_can_be_tried_again(open_flow):
 def test_broken_investigator_does_not_block_the_queue(open_flow):
     item = open_flow(investigate=broken).submit(ODD, "invoice")
     assert (item["status"], item["investigation"]) == ("waiting", None)
+
+
+def test_all_samples_end_up_where_the_answer_key_says(open_flow):
+    key = json.loads(LABELS.read_text(encoding="utf-8"))
+    flow = open_flow()
+    for name, item in load_samples(flow).items():
+        assert item["status"] == {"approve": "approved", "review": "waiting"}[key[name]["action"]], name
+        assert sorted({f["code"] for f in item["flags"]}) == key[name]["flags"], name
