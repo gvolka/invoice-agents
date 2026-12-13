@@ -9,7 +9,7 @@ import streamlit as st
 from invoice_agents.claude import ClaudeError
 from invoice_agents.demo import demo_reader, load_samples
 from invoice_agents.settings import ROOT
-from invoice_agents.workflow import Workflow, open_with_claude
+from invoice_agents.workflow import DecisionError, Workflow, open_with_claude
 
 DEMO = os.environ.get("INVOICE_AGENTS_DEMO") == "1"
 FOLDER = Path(os.environ.get("INVOICE_AGENTS_DATA") or ROOT / "data" / ("demo" if DEMO else "live"))
@@ -76,6 +76,20 @@ def review_tab(flow):
             st.subheader("Investigator's note")
             st.text(item["investigation"])
         show_reading(item)
+        with st.form(f"decide-{chosen}", clear_on_submit=False):
+            who = st.text_input("Your name", key="reviewer")
+            note = st.text_input("Reason", key=f"note-{chosen}")
+            yes, no = st.columns(2)
+            approve = yes.form_submit_button("Approve", width="stretch")
+            reject = no.form_submit_button("Reject", width="stretch")
+        if approve or reject:
+            try:
+                done = flow.decide(chosen, approve, who, note)
+            except DecisionError as error:
+                st.error(str(error))
+            else:
+                st.session_state.message = f"{done['name']} {done['status']}."
+                st.rerun()
 
 
 st.set_page_config(page_title="Invoice review", layout="wide")
@@ -87,4 +101,6 @@ with flow:
         if not flow.store.list():
             with st.spinner("Loading the fake documents"):
                 load_samples(flow)
+    if "message" in st.session_state:
+        st.success(st.session_state.pop("message"))
     review_tab(flow)
