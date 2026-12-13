@@ -6,10 +6,13 @@ because spotting a duplicate means remembering the earlier ones.
 """
 
 import json
+import tempfile
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 
 from .samples import LABELS, SAMPLES
+from .workflow import open_with_claude, tokens_used
 
 # Dollars per million tokens (input, output). Check them against Anthropic's price list.
 PRICES = {"claude-opus-5-6": ("4", "20"), "claude-sonnet-5-6": ("2", "10")}
@@ -30,6 +33,18 @@ def review_all(samples, names):
     return {name: Result("review") for name in names}
 
 
+def result_of(item):
+    """Turn a finished workflow item into something that can be scored."""
+    if item["status"] not in ("approved", "waiting"):
+        return None
+    doc = item["document"]
+    fields = {"order": item["order_id"]}
+    if doc:
+        fields |= {"vendor": doc.vendor, "number": doc.number, "date": doc.date, "total": doc.total}
+    return Result("review" if item["status"] == "waiting" else "approve",
+                  sorted({f["code"] for f in item["flags"]}), fields)
+
+
 def cost_line(usage, documents):
     if not usage:
         return "Cost                   no tokens used"
@@ -42,8 +57,26 @@ def cost_line(usage, documents):
     return f"Cost                   about ${cost:.2f}, ${cost / documents:.4f} per document"
 
 
-# The first two are the scores to beat. Real checkers get added here.
-CHECKERS = {"approve-all": approve_all, "review-all": review_all}
+def agents(samples, names, open_workflow=open_with_claude):
+    """The real workflow, up to the point where a person would decide.
+
+    The investigator is left out: it only writes notes, so it can't change a score.
+    """
+    claims = json.loads((samples / "claims.json").read_text(encoding="utf-8"))
+    results = {}
+    with tempfile.TemporaryDirectory() as folder, open_workflow(Path(folder), investigate=False) as flow:
+        for name in names:
+            claim = claims.get(name)
+            item = flow.submit(samples / name, "expense" if claim else "invoice", claim, "eval", name)
+            result = result_of(item)
+            if result:
+                results[name] = result
+        print(cost_line(tokens_used(flow.store), len(names)))
+    return results
+
+
+# The first two are the scores to beat
+CHECKERS = {"approve-all": approve_all, "review-all": review_all, "agents": agents}
 
 
 def same(key, expected, actual):

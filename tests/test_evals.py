@@ -3,8 +3,10 @@ from decimal import Decimal
 
 import pytest
 
-from invoice_agents.evals import CHECKERS, Result, cost_line, run_eval, same, score
+from invoice_agents.demo import demo_reader
+from invoice_agents.evals import CHECKERS, Result, agents, cost_line, run_eval, same, score
 from invoice_agents.samples import LABELS, SAMPLES
+from invoice_agents.workflow import Workflow
 
 KEY = json.loads(LABELS.read_text(encoding="utf-8"))
 
@@ -69,6 +71,14 @@ def test_field_comparison():
 
 def test_eval_command_runs():
     assert "Odd documents caught   0 of 17" in run_eval("approve-all")
+
+
+def test_agents_can_be_scored():
+    """Plumbing only: the fake reader is always right, so this says nothing about Claude."""
+    results = agents(SAMPLES, list(KEY), lambda folder, investigate: Workflow(folder, demo_reader()))
+    r = score(KEY, results)
+    assert r["exact_flags"] == len(KEY) and not r["no_result"]
+    assert all(row["right"] == row["of"] for row in r["fields"].values())
 
 
 def test_cost():
