@@ -123,7 +123,10 @@ class Workflow:
     # What the app calls
 
     def _run(self, doc_id, start):
-        self.graph.invoke(start, {"configurable": {"thread_id": doc_id}})
+        try:
+            self.graph.invoke(start, {"configurable": {"thread_id": doc_id}})
+        except ClaudeError as error:
+            self.store.move(doc_id, "reading", "failed", "reader", str(error))
         return self.store.get(doc_id)
 
     def submit(self, path, kind, claim=None, who="unknown", name=None):
@@ -135,6 +138,12 @@ class Workflow:
         shutil.copyfile(path, copy)
         self.store.add(doc_id, name or Path(path).name, copy, kind, claim, who)
         return self._run(doc_id, {"doc_id": doc_id})
+
+    def retry(self, doc_id, who):
+        """Try a failed document again, from the step that failed."""
+        if not self.store.move(doc_id, "failed", "reading", who, "Trying again"):
+            raise DecisionError("Only failed documents can be tried again.")
+        return self._run(doc_id, None)
 
     def decide(self, doc_id, approve, who, note):
         """Record a person's decision on a waiting document."""

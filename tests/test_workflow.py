@@ -82,6 +82,12 @@ def test_unreadable_goes_to_a_person(open_flow):
     assert item["flags"] == [{"code": "unreadable", "message": "Too blurry"}]
 
 
+def test_failed_reading_can_be_tried_again(open_flow):
+    item = open_flow(broken).submit(GOOD, "invoice")
+    assert item["status"] == "failed"
+    assert open_flow().retry(item["id"], "Ana")["status"] == "approved"
+
+
 def test_broken_investigator_does_not_block_the_queue(open_flow):
     item = open_flow(investigate=broken).submit(ODD, "invoice")
     assert (item["status"], item["investigation"]) == ("waiting", None)
