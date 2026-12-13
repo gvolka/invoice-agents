@@ -77,6 +77,7 @@ def agents(samples, names, open_workflow=open_with_claude):
 
 # The first two are the scores to beat
 CHECKERS = {"approve-all": approve_all, "review-all": review_all, "agents": agents}
+COSTS_MONEY = {"agents"}
 
 
 def same(key, expected, actual):

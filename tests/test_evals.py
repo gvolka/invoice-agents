@@ -3,6 +3,7 @@ from decimal import Decimal
 
 import pytest
 
+from invoice_agents.__main__ import main
 from invoice_agents.demo import demo_reader
 from invoice_agents.evals import CHECKERS, Result, agents, cost_line, run_eval, same, score
 from invoice_agents.samples import LABELS, SAMPLES
@@ -79,6 +80,13 @@ def test_agents_can_be_scored():
     r = score(KEY, results)
     assert r["exact_flags"] == len(KEY) and not r["no_result"]
     assert all(row["right"] == row["of"] for row in r["fields"].values())
+
+
+def test_agents_need_a_yes_and_a_key(capsys):
+    assert main(["eval", "agents"]) == 1
+    assert "costs money" in capsys.readouterr().out
+    assert main(["eval", "agents", "--yes"]) == 1
+    assert "No API key" in capsys.readouterr().out
 
 
 def test_cost():

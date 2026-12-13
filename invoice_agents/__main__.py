@@ -1,8 +1,10 @@
 """Command line entry point."""
 
 import argparse
+import sys
 
-from .evals import CHECKERS, run_eval
+from .claude import ClaudeError
+from .evals import CHECKERS, COSTS_MONEY, run_eval
 from .samples import SAMPLES, make_samples
 
 
@@ -15,13 +17,22 @@ def main(argv=None):
     commands.add_parser("samples", help="make the fake invoices, receipts and orders")
     evaluate = commands.add_parser("eval", help="score a checker against the answer key")
     evaluate.add_argument("checker", choices=CHECKERS, help="which checker to score")
+    evaluate.add_argument("--yes", action="store_true", help="agree to paid requests to Claude")
     args = parser.parse_args(argv)
 
     if args.command == "samples":
         print(f"Made {len(make_samples())} documents in {SAMPLES}")
     else:
-        print(run_eval(args.checker))
+        if args.checker in COSTS_MONEY and not args.yes:
+            print("This sends all 34 fake documents to Claude, which costs money. Add --yes to go ahead.")
+            return 1
+        try:
+            print(run_eval(args.checker))
+        except ClaudeError as error:
+            print(error)
+            return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
