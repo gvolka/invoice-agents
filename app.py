@@ -39,6 +39,19 @@ def show_file(path):
         st.image(path)
 
 
+def show_reading(item):
+    doc = item["document"]
+    if not doc:
+        return
+    facts = {"Vendor": doc.vendor, "Invoice number": doc.number, "Date": doc.date, "Order": doc.order_number,
+             "Pay to": doc.bank_account, "Total": doc.total}
+    if item["claim"]:
+        facts |= {"Claimed by": item["claim"]["employee"], "Category": item["claim"]["category"],
+                  "Claimed": item["claim"]["amount"]}
+    # Shown as plain text: this comes from the document, so it must not be able to add links or formatting
+    st.table({"Detail": list(facts), "Read from document": [str(v) if v else "Not found" for v in facts.values()]})
+
+
 def title(item):
     return f"{item['name']} · {item['document'].total if item['document'] and item['document'].total else 'no total'}"
 
@@ -59,6 +72,10 @@ def review_tab(flow):
         for problem in item["flags"]:
             st.warning(problem["code"].replace("_", " ").capitalize())
             st.text(problem["message"])
+        if item["investigation"]:
+            st.subheader("Investigator's note")
+            st.text(item["investigation"])
+        show_reading(item)
 
 
 st.set_page_config(page_title="Invoice review", layout="wide")
