@@ -15,6 +15,7 @@ from typing import Optional, TypedDict
 
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import Command, interrupt
 
 from .claude import ClaudeError, ReadError
 from .models import Document
@@ -31,6 +32,7 @@ class State(TypedDict, total=False):
     doc_id: str
     read_problem: Optional[str]
     odd: bool
+    decision: dict
 
 
 class Workflow:
@@ -55,12 +57,13 @@ class Workflow:
 
     def _build(self):
         graph = StateGraph(State)
-        for step in (self.read, self.check, self.investigate, self.finish):
+        for step in (self.read, self.check, self.investigate, self.ask_person, self.finish):
             graph.add_node(step.__name__, step)
         graph.add_edge(START, "read")
         graph.add_edge("read", "check")
         graph.add_conditional_edges("check", lambda s: "investigate" if s["odd"] else "finish", ["investigate", "finish"])
-        graph.add_edge("investigate", END)
+        graph.add_edge("investigate", "ask_person")
+        graph.add_edge("ask_person", "finish")
         graph.add_edge("finish", END)
         return graph.compile(checkpointer=SqliteSaver(self.progress))
 
@@ -103,8 +106,16 @@ class Workflow:
         self.store.move(item["id"], "reading", "waiting", "rules")
         return {}
 
+    def ask_person(self, state):
+        # Stops here until decide() is called. Runs again from the top then, so it must not do anything else.
+        return {"decision": interrupt({"doc_id": state["doc_id"]})}
+
     def finish(self, state):
-        done = self.store.move(state["doc_id"], "reading", "approved", "rules", "Nothing odd found")
+        decision = state.get("decision")
+        if decision:
+            done = self.store.move(state["doc_id"], "waiting", decision["status"], decision["who"], decision["note"])
+        else:
+            done = self.store.move(state["doc_id"], "reading", "approved", "rules", "Nothing odd found")
         if not done:
             raise DecisionError("Someone else has already decided on this document.")
         return {}
@@ -124,3 +135,17 @@ class Workflow:
         shutil.copyfile(path, copy)
         self.store.add(doc_id, name or Path(path).name, copy, kind, claim, who)
         return self._run(doc_id, {"doc_id": doc_id})
+
+    def decide(self, doc_id, approve, who, note):
+        """Record a person's decision on a waiting document."""
+        item, who, note = self.store.get(doc_id), who.strip(), note.strip()
+        if item["status"] != "waiting":
+            raise DecisionError(f"This document is {item['status']}, not waiting for a decision.")
+        if not who:
+            raise DecisionError("Enter your name.")
+        if not note:
+            raise DecisionError("Write a short reason for the log.")
+        if item["claim"] and item["claim"]["employee"].casefold() == who.casefold():
+            raise DecisionError("You can't decide on your own expense claim.")
+        decision = {"status": "approved" if approve else "rejected", "who": who, "note": note}
+        return self._run(doc_id, Command(resume=decision))

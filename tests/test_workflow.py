@@ -3,9 +3,10 @@ import pytest
 from invoice_agents.claude import ClaudeError, ReadError
 from invoice_agents.demo import demo_reader
 from invoice_agents.samples import SAMPLES
-from invoice_agents.workflow import Workflow
+from invoice_agents.workflow import DecisionError, Workflow
 
 GOOD, ODD = SAMPLES / "invoices" / "inv-001.pdf", SAMPLES / "invoices" / "inv-004.pdf"
+CLAIM = {"employee": "Marcus D.", "category": "meal", "amount": "118.00"}
 
 
 def note(item, records, history):
@@ -39,6 +40,37 @@ def test_good_invoice_is_approved_without_a_person(open_flow):
     item = flow.submit(GOOD, "invoice")
     assert (item["status"], item["flags"], item["order_id"]) == ("approved", [], "PO-1001")
     assert steps(flow, item["id"])[-1] == ("rules", "approved")
+
+
+def test_odd_invoice_waits_even_after_a_restart(open_flow):
+    item = open_flow().submit(ODD, "invoice")
+    assert (item["status"], item["investigation"]) == ("waiting", "Ask the vendor.")
+    later = open_flow()
+    done = later.decide(item["id"], False, "Ana", "Wrong price")
+    assert done["status"] == "rejected"
+    assert steps(later, item["id"]) == [
+        ("unknown", "added"), ("reader", "read"), ("rules", "checked"), ("investigator", "investigated"),
+        ("rules", "waiting"), ("Ana", "rejected")]
+    with pytest.raises(DecisionError, match="rejected, not waiting"):
+        later.decide(item["id"], True, "Ben", "ok")
+
+
+def test_decisions_need_a_name_and_reason_and_not_your_own_claim(open_flow):
+    flow = open_flow()
+    item = flow.submit(SAMPLES / "expenses" / "exp-004.png", "expense", CLAIM)
+    for who, why, words in [("", "ok", "name"), ("Ana", " ", "reason"), ("marcus d.", "ok", "own")]:
+        with pytest.raises(DecisionError, match=words):
+            flow.decide(item["id"], True, who, why)
+    assert flow.decide(item["id"], True, "Ana", "Client dinner")["status"] == "approved"
+
+
+def test_rejected_invoice_can_be_sent_again(open_flow):
+    flow = open_flow()
+    first = flow.submit(ODD, "invoice")
+    assert "duplicate" in [f["code"] for f in flow.submit(ODD, "invoice")["flags"]]
+    for item in flow.store.list("waiting"):
+        flow.decide(item["id"], False, "Ana", "Wrong price")
+    assert [f["code"] for f in flow.submit(ODD, "invoice")["flags"]] == ["price_mismatch"], first
 
 
 def test_unreadable_goes_to_a_person(open_flow):
