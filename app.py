@@ -52,6 +52,13 @@ def show_reading(item):
     st.table({"Detail": list(facts), "Read from document": [str(v) if v else "Not found" for v in facts.values()]})
 
 
+def show_log(flow, item):
+    with st.expander("Log"):
+        rows = [{"Time (UTC)": e["time"][:19].replace("T", " "), "Who": e["who"], "Step": e["step"],
+                 "Note": e["detail"].get("note") or e["detail"].get("problem") or ""} for e in flow.store.audit(item["id"])]
+        st.dataframe(rows, hide_index=True)
+
+
 def title(item):
     return f"{item['name']} · {item['document'].total if item['document'] and item['document'].total else 'no total'}"
 
@@ -90,6 +97,7 @@ def review_tab(flow):
             else:
                 st.session_state.message = f"{done['name']} {done['status']}."
                 st.rerun()
+        show_log(flow, item)
 
 
 st.set_page_config(page_title="Invoice review", layout="wide")
