@@ -7,8 +7,9 @@ reads real documents.
 from decimal import Decimal
 from pathlib import Path
 
+from .claude import ReadError
 from .models import Document, Line
-from .samples import EXPENSES, INVOICES, expense_details, invoice_details
+from .samples import EXPENSES, INVOICES, SAMPLES, expense_details, invoice_details
 
 ALCOHOL = {"Glass of red wine", "Minibar: lager"}
 
@@ -34,3 +35,18 @@ def sample_document(name):
         "vendor": exp["merchant"], "date": exp["date"], "time": exp["time"], "items": lines(exp["items"]),
         "total": None if exp.get("torn") else str(exp["total"]),
     })
+
+
+def demo_reader(samples=SAMPLES):
+    """A reader for the fake documents. It recognises them by their contents."""
+    known = {}
+    for path in sorted(Path(samples).glob("*/*-*.*")):
+        known.setdefault(path.read_bytes(), path.name)
+
+    def read(path, kind):
+        name = known.get(Path(path).read_bytes())
+        if not name:
+            raise ReadError("The demo can only read the fake documents.")
+        return sample_document(name), {"model": None, "input_tokens": 0, "output_tokens": 0}
+
+    return read
