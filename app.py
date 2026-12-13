@@ -1,4 +1,4 @@
-"""The review page. Start it with: streamlit run app.py"""
+"""The review page. Start it with: python -m invoice_agents page"""
 
 import os
 import tempfile
