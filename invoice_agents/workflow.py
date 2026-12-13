@@ -17,7 +17,8 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
-from .claude import ClaudeError, ReadError
+from . import investigator as investigator_agent
+from .claude import ClaudeError, ReadError, make_client, read_document
 from .models import Document
 from .records import load_records
 from .rules import check_expense, check_invoice, flag
@@ -158,3 +159,13 @@ class Workflow:
             raise DecisionError("You can't decide on your own expense claim.")
         decision = {"status": "approved" if approve else "rejected", "who": who, "note": note}
         return self._run(doc_id, Command(resume=decision))
+
+
+def open_with_claude(folder, investigate=True):
+    """The real thing. Needs an API key."""
+    client = make_client()
+    return Workflow(
+        folder,
+        reader=lambda path, kind: read_document(client, path, kind),
+        investigate=(lambda *case: investigator_agent.investigate(client, *case)) if investigate else None,
+    )

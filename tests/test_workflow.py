@@ -5,7 +5,7 @@ import pytest
 from invoice_agents.claude import ClaudeError, ReadError
 from invoice_agents.demo import demo_reader, load_samples
 from invoice_agents.samples import LABELS, SAMPLES
-from invoice_agents.workflow import DecisionError, Workflow
+from invoice_agents.workflow import DecisionError, Workflow, open_with_claude
 
 GOOD, ODD = SAMPLES / "invoices" / "inv-001.pdf", SAMPLES / "invoices" / "inv-004.pdf"
 CLAIM = {"employee": "Marcus D.", "category": "meal", "amount": "118.00"}
@@ -101,3 +101,8 @@ def test_all_samples_end_up_where_the_answer_key_says(open_flow):
     for name, item in load_samples(flow).items():
         assert item["status"] == {"approve": "approved", "review": "waiting"}[key[name]["action"]], name
         assert sorted({f["code"] for f in item["flags"]}) == key[name]["flags"], name
+
+
+def test_real_workflow_needs_a_key(tmp_path):
+    with pytest.raises(ClaudeError, match="No API key"):
+        open_with_claude(tmp_path)
