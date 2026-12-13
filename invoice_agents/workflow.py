@@ -16,7 +16,7 @@ from typing import Optional, TypedDict
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
-from .claude import ReadError
+from .claude import ClaudeError, ReadError
 from .models import Document
 from .records import load_records
 from .rules import check_expense, check_invoice, flag
@@ -34,13 +34,13 @@ class State(TypedDict, total=False):
 
 
 class Workflow:
-    """reader(path, kind) returns (Document, usage)."""
+    """reader(path, kind) returns (Document, usage). investigate(item, records, history) returns (note, usage)."""
 
-    def __init__(self, folder, reader, records=None):
+    def __init__(self, folder, reader, investigate=None, records=None):
         self.folder = Path(folder)
         self.uploads = self.folder / "uploads"
         self.uploads.mkdir(parents=True, exist_ok=True)
-        self.reader = reader
+        self.reader, self.investigator = reader, investigate
         self.records = records or load_records()
         self.store = Store(self.folder / "app.db")
         self.progress = sqlite3.connect(self.folder / "progress.db", timeout=10, check_same_thread=False)
@@ -55,11 +55,12 @@ class Workflow:
 
     def _build(self):
         graph = StateGraph(State)
-        for step in (self.read, self.check, self.finish):
+        for step in (self.read, self.check, self.investigate, self.finish):
             graph.add_node(step.__name__, step)
         graph.add_edge(START, "read")
         graph.add_edge("read", "check")
-        graph.add_conditional_edges("check", lambda s: END if s["odd"] else "finish", [END, "finish"])
+        graph.add_conditional_edges("check", lambda s: "investigate" if s["odd"] else "finish", ["investigate", "finish"])
+        graph.add_edge("investigate", END)
         graph.add_edge("finish", END)
         return graph.compile(checkpointer=SqliteSaver(self.progress))
 
@@ -88,6 +89,19 @@ class Workflow:
                 flags = check_expense(item["document"], item["claim"], self.records, history)
         self.store.save_check(item["id"], order_id, flags)
         return {"odd": bool(flags)}
+
+    def investigate(self, state):
+        item = self.store.get(state["doc_id"])
+        if self.investigator and item["document"]:
+            try:
+                history = self.store.history(item["kind"], before=item["id"])
+                note, usage = self.investigator(item, self.records, history)
+                self.store.save_investigation(item["id"], note, {"note": note, "usage": usage})
+            except ClaudeError as error:
+                # The flags are enough for a person to decide, so carry on without the note
+                self.store.save_investigation(item["id"], None, {"problem": str(error)})
+        self.store.move(item["id"], "reading", "waiting", "rules")
+        return {}
 
     def finish(self, state):
         done = self.store.move(state["doc_id"], "reading", "approved", "rules", "Nothing odd found")
