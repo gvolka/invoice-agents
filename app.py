@@ -51,8 +51,9 @@ def show_reading(item):
     if item["claim"]:
         facts |= {"Claimed by": item["claim"]["employee"], "Category": item["claim"]["category"],
                   "Claimed": item["claim"]["amount"]}
-    # Shown as plain text: this comes from the document, so it must not be able to add links or formatting
-    st.table({"Detail": list(facts), "Read from document": [str(v) if v else "Not found" for v in facts.values()]})
+    # Not st.table, which renders Markdown: text from a document must not be able to add links or formatting
+    st.dataframe({"Detail": list(facts), "Read from document": [str(v) if v else "Not found" for v in facts.values()]},
+                 hide_index=True)
 
 
 def show_log(flow, item):
